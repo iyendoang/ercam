@@ -1,7 +1,7 @@
 (async () => {
     const valueQty = "15";
-    const valueDate = "2026-06-28 10:25:24";
-    const ketDefault = "SUNLIGHT";
+    const valueDate = "2026-10-31 10:25:24";
+    const ketDefault = "SBUN LANTAI";
     const rpDefault = "15000";
     function ambilHargaSatuan() {
         const label = [...document.querySelectorAll(".ant-descriptions-item-label")]
@@ -51,7 +51,7 @@
     const steps = [
         {"type": "button", "text": "Tambah"},
         {"type": "select", "id": "modalRealisasiPengeluaranKegiatan_metodePembayaran", "value": "Tunai"},
-        {"type": "select", "id": "modalRealisasiPengeluaranKegiatan_penerima", "value": "Abdullah"},
+        {"type": "select", "id": "modalRealisasiPengeluaranKegiatan_penerima", "value": "Toko"},
         {"type": "date", "id": "modalRealisasiPengeluaranKegiatan_tanggalNota", "value": valueDate},
         {"type": "input", "id": "modalRealisasiPengeluaranKegiatan_keterangan", "value": dynamicKeterangan},
         {"type": "input", "id": "modalRealisasiPengeluaranKegiatan_hargaSatuan", "value": dynamicHarga},
@@ -60,10 +60,10 @@
         {
             "type": "select",
             "id": "modalRealisasiPengeluaranKegiatan_sumberDanaList_0_sumberDana",
-            "value": "APBN - BOS Tahap 1 | Tunai"
+            "value": "APBN - BOS Tahap 2 | Tunai"
         },
         {"type": "input", "id": "modalRealisasiPengeluaranKegiatan_sumberDanaList_0_kuantitas", "value": valueQty},
-        {"type": "upload", "id": "modalUpload", "files": [{"name": "BOS MTS AL WAHAB.pdf"}]}
+        {"type": "upload", "id": "modalUpload", "files": [{"name": "Rekening Koran Jul-Des 2026.pdf"}]}
     ];
 
 
