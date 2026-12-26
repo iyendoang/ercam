@@ -1,9 +1,10 @@
 (async () => {
     console.log("🚀 Memulai proses Realisasi & Approval Massal (Fixed Version)...");
 
-    // Token Bearer utuh (langsung dari cURL Anda)
-    const BEARER_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzMTczMDE2ODEyODUwMDE0IiwiZ3JvdXBfcm9sZSI6Im1hZHJhc2FoIiwia2FudG9yX3B1c2F0X2lkIjoiNGFlOTkxNDYtYjcxMS00YzJmLWFmMDYtOWJiYmQzN2NjZjg0IiwibmFtYV9rYW50b3JfcHVzYXQiOiJLYW50b3IgUHVzYXQiLCJrYW50b3JfcHJvdmluc2lfaWQiOiIwNjAzNGNlMS05MmRkLThmYjMtOTI4YS0xODJkMjhiZDAyYzEiLCJrb2RlX3Byb3ZpbnNpIjoiMzEiLCJuYW1hX2thbnRvcl9wcm92aW5zaSI6IkthbnRvciBXaWxheWFoIEtlbWVudGVyaWFuIEFnYW1hIFByb3ZpbnNpIERLSSBKYWthcnRhIiwia2FudG9yX2thYmtvdGFfaWQiOiJiMWNmOWE3Yy1mYzA5LTQ0ZDMtYmFhMi03ZmJiMWQyZWVhNWQiLCJrb2RlX2thYmtvdGEiOiIzMS43MyIsIm5hbWFfa2FudG9yX2thYmtvdGEiOiJLT1RBIEpBS0FSVEEgQkFSQVQiLCJtYWRyYXNhaF9pZCI6IjFlYzFkY2RlLWE0MmEtNDA0MS1iYjgzLTEzMDY1ZWNkYjgwMSIsIm5hbWFfbWFkcmFzYWgiOiJNVFNTIEFMIFdBSEFCIiwibnNtX21hZHJhc2FoIjoiMTIxMjMxNzMwMDA4Iiwic3RhdHVzX21hZHJhc2FoIjoicyIsImplbmphbmdfbWFkcmFzYWgiOiJtdHMiLCJrb2RlX3JvbGUiOiJiZW5kYWhhcmFfbWFkcmFzYWgiLCJyb2xlX3VzZXJfaWQiOiI3Yjk4M2I1Mi00YWM4LTRhOTctYjVmMy03MzRlYjVkMGE3YjgiLCJ1c2VyX2lkIjoiZTljZjg2NmUtNWMzNi00NTI5LWJjYTYtMzVmM2IxYTg1ODk2IiwibmFtYV91c2VyIjoiTUFSRElBSCBIQVlBVEkiLCJpYXQiOjE3ODM0ODMzMDksImV4cCI6MTc4NTY0MzMwOX0.LWTI262Iu3vrUImzqG5eKxNpR4ljOuT0vV-6HfISX1A";
-
+   const storageData = sessionStorage.getItem('auth') || localStorage.getItem('auth');
+    if (!storageData) return console.error("❌ Token tidak ada. Login dulu.");
+    const BEARER_TOKEN = JSON.parse(storageData).token;
+    if (!BEARER_TOKEN) return console.error("❌ Token tidak valid.");
     const commonHeaders = {
         "Authorization": `Bearer ${BEARER_TOKEN}`,
         "Content-Type": "application/json",
