@@ -1,71 +1,45 @@
 (async () => {
-    console.log("🚀 Memulai proses Approval Massal dengan Auto-Token...");
+    console.log("🚀 Memulai Approval Massal...");
 
-    // 1. Mengambil Token secara otomatis dari Storage
-    // Ganti 'auth' dengan nama key yang sesuai di Session/Local Storage aplikasi Anda
     const storageData = sessionStorage.getItem('auth') || localStorage.getItem('auth');
+    if (!storageData) return console.error("❌ Token tidak ada. Login dulu.");
+    const BEARER_TOKEN = JSON.parse(storageData).token;
+    if (!BEARER_TOKEN) return console.error("❌ Token tidak valid.");
 
-    if (!storageData) {
-        console.error("❌ Token tidak ditemukan di Storage. Silakan login terlebih dahulu.");
-        return;
-    }
-
-    const userData = JSON.parse(storageData);
-    const BEARER_TOKEN = userData.token; // Mengambil dari struktur objek yang Anda berikan
-
-    if (!BEARER_TOKEN) {
-        console.error("❌ Token ditemukan tapi formatnya tidak sesuai.");
-        return;
-    }
-
+    const BASE = "https://api-gateway-erkam-v2.kemenag.go.id/api/v2";
     const headers = {
         "Authorization": `Bearer ${BEARER_TOKEN}`,
         "Content-Type": "application/json",
         "X-Erkam-Year": "2026"
     };
-
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-    // 2. Ambil data list biaya dari API
-    console.log("📥 Mengambil daftar data dari server...");
-    const res = await fetch("https://api-gateway.erkam-v2.kemenag.go.id/api/v2/realization-services/realizations/biaya?tahun=2026", {
-        method: "GET",
-        headers: headers
-    });
-
+    const res = await fetch(`${BASE}/realization-services/realizations/biaya?tahun=2026`, { headers });
     const data = await res.json();
-    const targets = data.return.filter(item => item.status === "MENUNGGU_DISETUJUI");
 
-    if (targets.length === 0) {
-        console.log("✅ Tidak ada antrean persetujuan.");
-        return;
-    }
+    const targets = (data.return || []).filter(item =>
+        item.kepalaMadrasahApproved !== "True" &&
+        item.kepalaMadrasahApproved !== true
+    );
 
-    console.log(`🔎 Ditemukan ${targets.length} antrean. Memproses...`);
+    if (!targets.length) return console.log("✅ Tidak ada yang perlu di-approve.");
 
-    // 3. Eksekusi Approval
+    console.log(`🔎 ${targets.length} antrean ditemukan.`);
+
     for (let i = 0; i < targets.length; i++) {
         const item = targets[i];
-        console.log(`[${i + 1}/${targets.length}] Menyetujui: ${item.keterangan}...`);
-
-        const approveRes = await fetch(`https://api-gateway.erkam-v2.kemenag.go.id/api/v2/realization-services/realizations/biaya/approval/${item.id}`, {
+        console.log(`[${i+1}/${targets.length}] ${item.keterangan || item.noNotaFormat}`);
+        const r = await fetch(`${BASE}/realization-services/realizations/biaya/approval/${item.id}`, {
             method: "PUT",
-            headers: headers,
+            headers,
             body: JSON.stringify({
-                "id": item.id,
-                "approveStatus": "MENUNGGU_REALISASI",
-                "keterangan": ""
+                id: item.id,
+                approveStatus: "MENUNGGU_REALISASI",
+                keterangan: ""
             })
         });
-
-        if (approveRes.ok) {
-            console.log(`✅ Sukses: ${item.keterangan}`);
-        } else {
-            console.error(`❌ Gagal: ${item.keterangan} - ${approveRes.status}`);
-        }
-
-        await sleep(800); // Jeda aman
+        console.log(r.ok ? "✅ OK" : `❌ Gagal ${r.status}`);
+        await sleep(800);
     }
-
-    console.log("🎉 Semua proses Approval selesai!");
+    console.log("🎉 Selesai.");
 })();
