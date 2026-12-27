@@ -12,7 +12,7 @@
   const STATUS_TARGET = 'DITOLAK';       // atau sesuai status yang diizinkan
   const KOMENTAR = 'revisi';             // ganti sesuai catatan bendahara
   const KODE_SUMBER_DANA = 'apbn_bos_semester_2'; // 🔴 filter tahap 2
-  const DRY_RUN = true;                  // true = preview; false = eksekusi
+  const DRY_RUN = false;                  // true = preview; false = eksekusi
   const MAX_ITEMS = 100;
   const DELAY_MS = 800;
 
