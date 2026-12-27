@@ -10,7 +10,7 @@
   const TAHUN = 2026;
   const KODE_SUMBER_DANA = 'apbn_bos_semester_2'; // 🔴 tahap 2
   const STATUS_TARGET = 'DITOLAK';                // 🔴 hanya yang ditolak
-  const DRY_RUN = true;                           // true = preview; false = eksekusi
+  const DRY_RUN = false;                           // true = preview; false = eksekusi
   const MAX_ITEMS = 200;
   const DELAY_MS = 800;
 
