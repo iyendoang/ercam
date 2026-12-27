@@ -1,16 +1,13 @@
 (async () => {
-    console.log("🚀 Realisasi & Approval Massal...");
-
+    console.log("🚀 REALISASI Massal — Bendahara");
     const DOMAIN = "https://api-gateway-erkam-v2.kemenag.go.id";
+    const DRY_RUN = true;
 
-    // Ambil token otomatis dari storage (tanpa input manual)
     const raw = sessionStorage.getItem('auth') || localStorage.getItem('auth');
-    if (!raw) { console.error("❌ Belum login / token tidak ada."); return; }
-    const BEARER_TOKEN = (JSON.parse(raw).token || '').replace(/^Bearer\s+/i, '');
-    if (!BEARER_TOKEN) { console.error("❌ Token kosong."); return; }
-
+    if (!raw) return console.error("❌ Belum login.");
+    const token = (JSON.parse(raw).token || '').replace(/^Bearer\s+/i, '');
     const headers = {
-        "Authorization": `Bearer ${BEARER_TOKEN}`,
+        "Authorization": `Bearer ${token}`,
         "Content-Type": "application/json",
         "Accept": "application/json",
         "X-Erkam-Year": "2026"
@@ -18,18 +15,23 @@
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const res = await fetch(`${DOMAIN}/api/v2/realization-services/realizations/biaya?tahun=2026`, { headers });
-    if (!res.ok) { console.error("Gagal list:", res.status); return; }
+    if (!res.ok) return console.error("Gagal list:", res.status);
+    const list = (await res.json()).return ?? [];
+    console.log(`📊 Total: ${list.length} | Status unik:`, [...new Set(list.map(i => i.status))]);
 
-    const data = await res.json();
-    const list = data.return ?? data.data ?? data.result ?? [];
-    console.log(`📊 Total: ${list.length}`);
-    console.log(`📌 Status unik:`, [...new Set(list.map(i => i.status))]);
+    const targets = list.filter(i => i.status === "MENUNGGU_REALISASI");
+    console.log(`🎯 Target realisasi (MENUNGGU_REALISASI): ${targets.length}`);
+    if (!targets.length) return console.log("✅ Tidak ada antrean realisasi.");
 
-    let rCount = 0, aCount = 0;
+    console.table(targets.slice(0,5).map(i => ({ id:i.id, ket:i.keterangan, status:i.status })));
 
-    for (const item of list) {
-        if (item.status === "MENUNGGU_REALISASI") {
-            console.log(`📝 Realisasi: ${item.keterangan}`);
+    if (DRY_RUN) return console.warn("⏸️ DRY_RUN=true. Set false untuk eksekusi.");
+
+    let sukses = 0, gagal = 0;
+    for (let i = 0; i < targets.length; i++) {
+        const item = targets[i];
+        console.log(`[${i+1}/${targets.length}] ${item.keterangan}`);
+        try {
             const tglNota = new Date(item.tanggalNota);
             const formatTanggal = new Date(tglNota.getTime() + 60000)
                 .toISOString().replace('T', ' ').substring(0, 19);
@@ -43,21 +45,11 @@
                     biayaSumberDanas: item.biayaSumberDanas
                 })
             });
-            console.log(r.ok ? "   ✅ OK" : `   ❌ ${r.status}`);
-            if (r.ok) rCount++;
-            await sleep(800);
-        }
-
-        if (item.status === "MENUNGGU_DISETUJUI") {
-            console.log(`✅ Approval: ${item.keterangan}`);
-            const r = await fetch(`${DOMAIN}/api/v2/realization-services/realizations/biaya/approval/${item.id}`, {
-                method: "PUT", headers,
-                body: JSON.stringify({ id: item.id, approveStatus: "MENUNGGU_REALISASI", keterangan: "" })
-            });
-            console.log(r.ok ? "   ✅ OK" : `   ❌ ${r.status}`);
-            if (r.ok) aCount++;
-            await sleep(800);
-        }
+            if (r.status === 401 || r.status === 403) { console.error("❌ Token expired. Stop."); break; }
+            if (r.ok) { sukses++; console.log("   ✅ OK"); }
+            else { gagal++; console.log(`   ❌ ${r.status} ${(await r.text()).slice(0,100)}`); }
+        } catch(e) { gagal++; console.warn("   ⚠️", e.message); }
+        await sleep(800);
     }
-    console.log(`🎉 Selesai. Realisasi=${rCount}, Approval=${aCount}`);
+    console.log(`🎉 Selesai. Sukses=${sukses}, Gagal=${gagal}`);
 })();
